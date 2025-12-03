@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h2 { margin-top: 40px; }
+        pre { background: #f4f4f4; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        textarea { width: 100%; height: 300px; border-radius: 8px; padding: 10px; }
+        .code-box { margin-bottom: 40px; padding: 20px; border: 1px solid #ccc; border-radius: 10px; }
+        .download-btn { padding: 10px 15px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1></h1>
+
+    <h2> (Read‑only)</h2>
+
+    <!-- CODE BLOCK 1 -->
+    <div class="code-box">
+        <h3>BFS</h3>
+        <pre><code>
+def bfs(adj):
+    V = len(adj)
+    res = []
+    s = 0
+    from collections import deque
+    q = deque()
+    visited = [False] * V
+    visited[s] = True
+    q.append(s)
+    while q:
+        curr = q.popleft()
+        res.append(curr)
+        for x in adj[curr]:
+            if not visited[x]:
+                visited[x] = True
+                q.append(x)
+    return res
+if __name__ == "__main__":
+    adj = [[1,2], [0,2,3], [0,4], [1,4], [2,3]]
+    ans = bfs(adj)
+    for i in ans:
+        print(i, end=" ")
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 2 -->
+    <div class="code-box">
+        <h3>DFS</h3>
+        <pre><code>
+def dfsRec(adj, visited, s, res):
+    visited[s] = True
+    res.append(s)
+    for i in range(len(adj)):
+        if adj[s][i] == 1 and not visited[i]:
+            dfsRec(adj, visited, i, res)
+def DFS(adj):
+    visited = [False] * len(adj)
+    res = []
+    dfsRec(adj, visited, 0, res) 
+    return res
+def add_edge(adj, s, t):
+    adj[s][t] = 1
+    adj[t][s] = 1
+V = 5
+adj = [[0] * V for _ in range(V)]
+edges = [(1, 2), (1, 0), (2, 0), (2, 3), (2, 4)]
+for s, t in edges:
+    add_edge(adj, s, t)
+res = DFS(adj)
+print(" ".join(map(str, res)))
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 3 -->
+    <div class="code-box">
+        <h3>Djikstra</h3>
+        <pre><code>
+import heapq
+import sys
+def constructAdj(edges, V):
+    adj = [[] for _ in range(V)]
+    for edge in edges:
+        u, v, wt = edge
+        adj[u].append([v, wt])
+        adj[v].append([u, wt])
+    return adj
+def dijkstra(V, edges, src):
+    adj = constructAdj(edges, V)
+    pq = []
+    dist = [sys.maxsize] * V
+    heapq.heappush(pq, [0, src])
+    dist[src] = 0
+    while pq:
+        u = heapq.heappop(pq)[1]
+        for x in adj[u]:
+            v, weight = x[0], x[1]
+            if dist[v] > dist[u] + weight:
+                dist[v] = dist[u] + weight
+                heapq.heappush(pq, [dist[v], v])
+    return dist
+if __name__ == "__main__":
+    V = 5
+    src = 0
+    edges =[[0, 1, 4], [0, 2, 8], [1, 4, 6], [2, 3, 2], [3, 4, 10]];
+    result = dijkstra(V, edges, src)
+    print(' '.join(map(str, result)))
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 4 -->
+    <div class="code-box">
+        <h3>Knapsack</h3>
+        <pre><code>
+def knapsackRec(W, val, wt, n):
+    if n == 0 or W == 0:
+        return 0
+    pick = 0
+    if wt[n - 1] <= W:
+        pick = val[n - 1] + knapsackRec(W - wt[n - 1], val, wt, n - 1)
+    notPick = knapsackRec(W, val, wt, n - 1)
+    return max(pick, notPick)
+def knapsack(W, val, wt):
+    n = len(val)
+    return knapsackRec(W, val, wt, n)
+if __name__ == "__main__":
+    val = [1, 2, 3]
+    wt = [4, 5, 1]
+    W = 4
+print(knapsack(W, val, wt))
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 5 -->
+    <div class="code-box">
+        <h3>Krushkal</h3>
+        <pre><code>
+from functools import cmp_to_key
+def comparator(a,b):
+    return a[2] - b[2];
+def kruskals_mst(V, edges):
+    edges = sorted(edges,key=cmp_to_key(comparator))
+    dsu = DSU(V)
+    cost = 0
+    count = 0
+    for x, y, w in edges:
+        if dsu.find(x) != dsu.find(y):
+            dsu.union(x, y)
+            cost += w
+            count += 1
+            if count == V - 1:
+                break
+    return cost
+class DSU:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [1] * n
+    def find(self, i):
+        if self.parent[i] != i:
+            self.parent[i] = self.find(self.parent[i])
+        return self.parent[i]
+    def union(self, x, y):
+        s1 = self.find(x)
+        s2 = self.find(y)
+        if s1 != s2:
+            if self.rank[s1] < self.rank[s2]:
+                self.parent[s1] = s2
+            elif self.rank[s1] > self.rank[s2]:
+                self.parent[s2] = s1
+            else:
+                self.parent[s2] = s1
+                self.rank[s1] += 1
+if __name__ == '__main__':
+    edges = [[0, 1, 10], [1, 3, 15], [2, 3, 4], [2, 0, 6], [0, 3, 5]]
+    print(kruskals_mst(4, edges))
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 6 -->
+    <div class="code-box">
+        <h3>Merge sort</h3>
+        <pre><code>
+def merge(arr, left, mid, right):
+    n1 = mid - left + 1
+    n2 = right - mid
+    L = [0] * n1
+    R = [0] * n2
+    for i in range(n1):
+        L[i] = arr[left + i]
+    for j in range(n2):
+        R[j] = arr[mid + 1 + j]
+    i = 0  
+    j = 0  
+    k = left  
+    while i < n1 and j < n2:
+        if L[i] <= R[j]:
+            arr[k] = L[i]
+            i += 1
+        else:
+            arr[k] = R[j]
+            j += 1
+        k += 1
+    while i < n1:
+        arr[k] = L[i]
+        i += 1
+        k += 1
+    while j < n2:
+        arr[k] = R[j]
+        j += 1
+        k += 1
+def mergeSort(arr, left, right):
+    if left < right:
+        mid = (left + right) // 2
+
+        mergeSort(arr, left, mid)
+        mergeSort(arr, mid + 1, right)
+        merge(arr, left, mid, right)
+if __name__ == "__main__":
+    arr = [38, 27, 43, 10]
+    mergeSort(arr, 0, len(arr) - 1)
+    for i in arr:
+        print(i, end=" ")
+    print()
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 7 -->
+    <div class="code-box">
+        <h3>Quick</h3>
+        <pre><code>
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] < pivot:
+            i += 1
+            swap(arr, i, j)
+    swap(arr, i + 1, high)
+    return i + 1
+def swap(arr, i, j):
+    arr[i], arr[j] = arr[j], arr[i]
+def quickSort(arr, low, high):
+    if low < high:        
+        pi = partition(arr, low, high)
+        quickSort(arr, low, pi - 1)
+        quickSort(arr, pi + 1, high)
+if __name__ == "__main__":
+    arr = [10, 7, 8, 9, 1, 5]
+    n = len(arr)
+    quickSort(arr, 0, n - 1)    
+    for val in arr:
+        print(val, end=" ")
+        </code></pre>
+    </div>
+    <!-- CODE BLOCK 8 -->
+    <div class="code-box">
+        <h3>TSP</h3>
+        <pre><code>
+import sys
+def totalCost(mask, pos, n, cost):
+    if mask == (1 << n) - 1:
+        return cost[pos][0]
+    ans = sys.maxsize   
+    for i in range(n):
+        if (mask & (1 << i)) == 0: 
+            ans = min(ans, cost[pos][i] +
+                      totalCost(mask | (1 << i), i, n, cost))
+    return ans
+def tsp(cost):
+    n = len(cost)
+    return totalCost(1, 0, n, cost)
+if __name__ == "__main__":
+    cost = [
+        [0, 10, 15, 20],
+        [10, 0, 35, 25],
+        [15, 35, 0, 30],
+        [20, 25, 30, 0]
+    ]
+    result = tsp(cost)
+    print(result)
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 9 -->
+    <div class="code-box">
+        <h3>Prims</h3>
+        <pre><code>
+import sys
+class Graph():
+    def __init__(self, vertices):
+        self.V = vertices
+        self.graph = [[0 for column in range(vertices)]
+                      for row in range(vertices)]
+    def printMST(self, parent):
+        print("Edge \tWeight")
+        for i in range(1, self.V):
+            print(parent[i], "-", i, "\t", self.graph[parent[i]][i])
+    def minKey(self, key, mstSet):
+        min = sys.maxsize
+        for v in range(self.V):
+            if key[v] < min and mstSet[v] == False:
+                min = key[v]
+                min_index = v
+        return min_index
+    def primMST(self):
+        key = [sys.maxsize] * self.V
+        parent = [None] * self.V 
+        key[0] = 0
+        mstSet = [False] * self.V
+        parent[0] = -1
+        for cout in range(self.V):
+            u = self.minKey(key, mstSet)
+            mstSet[u] = True
+            for v in range(self.V):
+                if self.graph[u][v] > 0 and mstSet[v] == False \
+                and key[v] > self.graph[u][v]:
+                    key[v] = self.graph[u][v]
+                    parent[v] = u
+        self.printMST(parent)
+if __name__ == '__main__':
+    g = Graph(5)
+    g.graph = [[0, 2, 0, 6, 0],
+               [2, 0, 3, 8, 5],
+               [0, 3, 0, 0, 7],
+               [6, 8, 0, 0, 9],
+               [0, 5, 7, 9, 0]]
+    g.primMST()
+        </code></pre>
+    </div>
+
+    <!-- CODE BLOCK 10 -->
+    <div class="code-box">
+        <h3>Warshall 11 & 12</h3>
+        <pre><code>
+def floydWarshall(dist):
+    V = len(dist)
+    for k in range(V):
+        for i in range(V):
+            for j in range(V):
+                if(dist[i][k] != 100000000 and dist[k][j]!= 100000000):
+                    dist[i][j] = min(dist[i][j],dist[i][k] + dist[k][j]);
+if __name__ == "__main__":
+    INF = 100000000;
+    dist = [
+        [0, 4, INF, 5, INF],
+        [INF, 0, 1, INF, 6],
+        [2, INF, 0, 3, INF],
+        [INF, INF, 1, 0, 2],
+        [1, INF, INF, 4, 0]
+    ]
+    floydWarshall(dist)
+    for i in range(len(dist)):
+        for j in range(len(dist)):
+            print(dist[i][j], end=" ")
+        print()
+        </code></pre>
+    </div>
+
+<!-- CODE BLOCK 11 -->
+    <div class="code-box">
+        <h3>Prims</h3>
+        <pre><code>
+def isSafe(mat, row, col):
+    n = len(mat)
+    for i in range(row):
+        if mat[i][col]:
+            return False
+    for i, j in zip(range(row - 1, -1, -1), 
+                    range(col - 1, -1, -1)):
+        if mat[i][j]:
+            return False
+    for i, j in zip(range(row - 1, -1, -1), 
+                    	range(col + 1, n)):
+        if mat[i][j]:
+            return False
+    return True
+def placeQueens(row, mat):
+    n = len(mat)
+    if row == n:
+        return True
+    for i in range(n):
+        if isSafe(mat, row, i):
+            mat[row][i] = 1
+            if placeQueens(row + 1, mat):
+                return True
+            mat[row][i] = 0
+    return False
+def nQueen(n):
+    mat = [[0 for _ in range(n)] for _ in range(n)]
+    if placeQueens(0, mat):
+        ans = []
+        for i in range(n):
+            for j in range(n):
+                if mat[i][j]:
+                    ans.append(j + 1)
+        return ans
+    else:
+        return [-1]
+if __name__ == "__main__":
+    n = 4
+    ans = nQueen(n)
+    print(" ".join(map(str, ans)))
+        </code></pre>
+    </div>
+</body>
+</html>
